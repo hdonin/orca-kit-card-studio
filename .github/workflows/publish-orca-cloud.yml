@@ -1,0 +1,32 @@
+name: Publish to Orca Cloud
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run plugin self-test & CI Guards
+        run: |
+          python -m pip install --upgrade pip numpy shapely contourpy
+          python -m py_compile orca_kit_card_studio_any.py
+          python orca_kit_card_studio_any.py
+
+      - name: Publish release to Orca Cloud (OIDC)
+        uses: OrcaSlicer/orca-cloud-publish-action@v1
+        with:
+          plugin-file: orca_kit_card_studio_any.py
+          description-file: orca-cloud.md
